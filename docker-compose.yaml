@@ -1,0 +1,32 @@
+services:
+  web:
+    build: .
+    container_name: webhook_main
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    env_file:
+      - .env.local
+    restart: unless-stopped
+    command: >
+      sh -c "python manage.py migrate
+      "
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16-alpine
+    container_name: webhook_db
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: webhook
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
